@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <Version>1.0.0</Version>
+    <DuckovPath Condition="'$(DuckovPath)' == ''">D:\SteamLibrary\steamapps\common\Escape from Duckov</DuckovPath>
+    <ManagedDir>$(DuckovPath)/Duckov_Data/Managed</ManagedDir>
+    <PackageDir>$(MSBuildProjectDirectory)/dist/TaskMan</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="$(ManagedDir)/TeamSoda.Duckov.Core.dll;
+                        $(ManagedDir)/UnityEngine.CoreModule.dll;
+                        $(ManagedDir)/UnityEngine.UIModule.dll;
+                        $(ManagedDir)/UnityEngine.UI.dll;
+                        $(ManagedDir)/Unity.TextMeshPro.dll;
+                        $(ManagedDir)/SodaLocalization.dll">
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="CheckGamePath" BeforeTargets="ResolveAssemblyReferences"
+          Condition="!Exists('$(ManagedDir)/TeamSoda.Duckov.Core.dll')">
+    <Error Text="找不到游戏程序集。请通过 -p:DuckovPath=&quot;游戏安装目录&quot; 指定路径。" />
+  </Target>
+
+  <Target Name="PackageMod" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+    <Copy SourceFiles="$(TargetPath);info.ini;preview.png" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>
